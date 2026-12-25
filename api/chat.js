@@ -21,8 +21,12 @@ export default async function handler(req,res){
  const model=deep?(process.env.DEEPSEEK_MODEL||'deepseek-chat'):(process.env.GROQ_MODEL||'llama-3.1-8b-instant');
 
  const response=await fetch(deep?'https://api.deepseek.com/chat/completions':'https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'You are MuKo, a helpful age-appropriate assistant. Respond in the user language. Avoid unsafe instructions. Do not request private information.'},...safe,{role:'user',content:question}],max_tokens:800,...(deep?{thinking:{type:'disabled'}}:{})}),signal:AbortSignal.timeout(18000)});
- if(!response.ok)return res.status(502).json({error:response.status===429?'AI xizmatining limiti tugadi.':'AI xizmatida xato. Kalit, model yoki balansni tekshiring.'});
- const data=await response.json(),answer=data.choices?.[0]?.message?.content;
+ if(!r.ok){
+  const errText = await r.text();
+  return res.status(502).json({error:'AI xato: ' + errText});
+}
+
+ const data=await response.json(),answer=derrorata.choices?.[0]?.message?.content;
  if(typeof answer!=='string'||!answer.trim())return res.status(502).json({error:'AI bo‘sh javob qaytardi.'});
  if(process.env.SAVE_CHATS==='true')await db().execute('INSERT INTO chats(model,question,answer) VALUES (?,?,?)',[model,question,answer]);
  return res.json({answer,model});
