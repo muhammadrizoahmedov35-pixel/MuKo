@@ -25,5 +25,6 @@ export default async function handler(req,res){
  if(typeof answer!=='string'||!answer.trim())return res.status(502).json({error:'AI bo‘sh javob qaytardi.'});
  if(process.env.SAVE_CHATS==='true')await db().execute('INSERT INTO chats(model,question,answer) VALUES (?,?,?)',[model,question,answer]);
  return res.json({answer,model});
- }catch(e){return res.status(503).json({error:'Server yoki AI bilan aloqa uzildi. Qayta urinib ko‘ring.'});}
+ }catch(e){console.error(e);return res.status(503).json({error:'Xato: '+e.message});}
+
 }
