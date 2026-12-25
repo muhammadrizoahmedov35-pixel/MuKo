@@ -18,7 +18,8 @@ export default async function handler(req,res){
  const [rows]=await db().execute('SELECT requests FROM rate_limits WHERE client_id=? AND minute_bucket=?',[id,bucket]);
  if(rows[0].requests>5)return res.status(429).json({error:'Bir daqiqada 5 ta savol mumkin. Biroz kuting.'});
  const safe=Array.isArray(history)?history.slice(-6).filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').map(x=>({role:x.role,content:x.content.slice(0,1000)})):[];
- const model=deep?'deepseek-flash':(process.env.GROQ_MODEL||'llama-3.1-8b-instant');
+ const model=deep?(process.env.DEEPSEEK_MODEL||'deepseek-chat'):(process.env.GROQ_MODEL||'llama-3.1-8b-instant');
+
  const response=await fetch(deep?'https://api.deepseek.com/chat/completions':'https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'You are MuKo, a helpful age-appropriate assistant. Respond in the user language. Avoid unsafe instructions. Do not request private information.'},...safe,{role:'user',content:question}],max_tokens:800,...(deep?{thinking:{type:'disabled'}}:{})}),signal:AbortSignal.timeout(18000)});
  if(!response.ok)return res.status(502).json({error:response.status===429?'AI xizmatining limiti tugadi.':'AI xizmatida xato. Kalit, model yoki balansni tekshiring.'});
  const data=await response.json(),answer=data.choices?.[0]?.message?.content;
