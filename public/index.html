@@ -1,1 +1,259 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f0e8"><title>MuKo — Fikr. Bilim. Imkoniyat.</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><aside><div class="brand">MuKo<span>.</span></div><small>INTELLIGENCE STUDIO</small><button id="new">＋ Yangi suhbat</button><p class="muted">SHAXSIY ISH MAKONI</p><p>Fikr. Bilim. Imkoniyat.</p><p class="muted">Suhbatlar faqat shu sahifada saqlanadi.</p></aside><main><header><div class="mobile brand">MuKo<span>.</span></div><div class="tag">AI STUDIO / 01</div><div class="tools"><select id="model" aria-label="AI modeli"><option value="deepseek">DeepSeek Flash</option><option value="groq">Llama · Groq</option></select><button id="theme" aria-label="Rang rejimi">◐</button><button id="reset" aria-label="Yangi suhbat">＋</button></div></header><section id="welcome"><div class="halo"><img src="/robot.svg" alt="MuKo keramik robot"></div><div class="eyebrow">SIZNING RAQAMLI YORDAMCHINGIZ</div><h1>Fikrlaringizga<br><em>yangi nigoh.</em></h1><p>O‘rganing, yarating va savollaringizga javob toping.</p><div class="prompts"><button data-q="Sun’iy intellekt qanday ishlaydi?">01 <b>Bilim olish</b><span>↗</span></button><button data-q="JavaScript asoslarini tushuntir.">02 <b>Dasturlash</b><span>↗</span></button><button data-q="Yangi loyiha uchun g‘oyalar ber.">03 <b>G‘oyalar</b><span>↗</span></button><button data-q="Matn yozish bo‘yicha maslahat ber.">04 <b>Matn yaratish</b><span>↗</span></button></div></section><section id="messages" aria-live="polite"></section><div id="status" role="status"></div><form id="form"><textarea id="question" maxlength="500" rows="2" placeholder="MuKo’ga savol bering..." aria-label="Savol" required></textarea><div class="formbar"><small id="count">0 / 500</small><button id="send" type="submit">Yuborish ↑</button></div></form><p class="notice">AI xato qilishi mumkin. Maxfiy ma’lumot yubormang.</p><footer><span>© 2026 MuKo</span><a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener">KomilovaM ✦</a></footer></main></body></html>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuKo AI — Groq Assistant</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --user-bg: linear-gradient(135deg, #2563eb, #4f46e5);
+      --bot-bg: rgba(30, 41, 59, 0.85);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(129, 140, 248, 0.14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .chat-app {
+      width: 100%;
+      max-width: 780px;
+      height: calc(100vh - 88px);
+      min-height: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #020617;
+    }
+
+    .title h1 { font-size: 17px; font-weight: 700; }
+    .title span { font-size: 12px; color: var(--muted); }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .input-area {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: rgba(2, 6, 23, 0.45);
+    }
+
+    #userInput {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    #userInput:focus { border-color: var(--accent); }
+
+    #sendBtn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #020617;
+      border: none;
+      border-radius: 12px;
+      padding: 0 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .bottom-bar {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 14px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .author-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .author-link:hover { color: var(--accent); }
+    .sparkle { color: var(--accent); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="chat-app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="title">
+          <h1>MuKo AI</h1>
+          <span>Groq yordamchisi</span>
+        </div>
+      </div>
+      <div class="badge">● Groq faol</div>
+    </header>
+
+    <main class="messages" id="messages">
+      <div class="msg bot">Assalomu alaykum! Men MuKo AI. Savolingizni yozing — Groq orqali tezkor javob beraman.</div>
+    </main>
+
+    <form class="input-area" id="chatForm">
+      <input type="text" id="userInput" placeholder="Savolingizni yozing..." autocomplete="off" />
+      <button type="submit" id="sendBtn">Yuborish</button>
+    </form>
+  </div>
+
+  <footer class="bottom-bar">
+    <span>© 2026 MuKo AI</span>
+    <a class="author-link" href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <span>KomilovaM</span>
+      <span class="sparkle" aria-hidden="true">✦</span>
+    </a>
+  </footer>
+
+  <script>
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const messages = document.getElementById('messages');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function addMessage(text, role) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+      return div;
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, 'user');
+      userInput.value = '';
+      sendBtn.disabled = true;
+
+      const loadingMsg = addMessage('Javob tayyorlanmoqda...', 'bot');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          loadingMsg.textContent = data.error || 'Xatolik yuz berdi.';
+        } else {
+          loadingMsg.textContent = data.reply || 'Javob olinmadi.';
+        }
+      } catch (err) {
+        loadingMsg.textContent = 'Server bilan bog‘lanishda xatolik yuz berdi.';
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
