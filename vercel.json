@@ -1,1 +1,7 @@
-{"framework":null,"outputDirectory":"public","functions":{"api/chat.js":{"maxDuration":30}}}
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/(.*)", "destination": "/public/index.html" }
+  ]
+}

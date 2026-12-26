@@ -1,1 +1,9 @@
-{"name":"muko","version":"1.0.0","type":"module","private":true,"dependencies":{"mysql2":"^3.14.0"}}
+{
+  "name": "muko-groq",
+  "version": "1.0.0",
+  "description": "MuKo AI Assistant - Faqat Groq API va TiDB bilan ishlaydigan versiya",
+  "main": "api/chat.js",
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}
