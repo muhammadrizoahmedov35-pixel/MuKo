@@ -18,6 +18,24 @@ function getPool() {
   return pool;
 }
 
+const CREATOR_REPLY =
+  'Meni Komilova Munavvar — Andijon Davlat Universiteti Dasturiy injinering talabasi yaratgan.';
+
+function isCreatorQuestion(text) {
+  const q = text.toLowerCase();
+  const patterns = [
+    /seni kim yarat/,
+    /kim yaratdi/,
+    /muallif(ing|i)? kim/,
+    /kim yozdi/,
+    /kim yasadi/,
+    /who created you/,
+    /who made you/,
+    /creator/
+  ];
+  return patterns.some((re) => re.test(q));
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -40,17 +58,38 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Xabar bo‘sh bo‘lmasligi kerak.' });
     }
 
-    const groqKey = process.env.GROQ_API_KEY;
-    const groqModel = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
-
-    if (!groqKey) {
-      return res.status(500).json({ error: 'Serverda GROQ_API_KEY sozlanmagan.' });
+    if (message.length > 500) {
+      return res.status(400).json({ error: 'Xabar uzunligi 500 belgidan oshmasligi kerak.' });
     }
 
-    // Rate limit va chats tarixini tekshirish (agar TiDB sozlangan bo'lsa)
     let db = null;
     if (process.env.TIDB_HOST && process.env.TIDB_USER && process.env.TIDB_PASSWORD) {
       db = getPool();
+    }
+
+    const groqModel = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+
+    if (isCreatorQuestion(message)) {
+      if (db) {
+        try {
+          await db.execute(
+            'INSERT INTO chats (session_id, user_message, ai_reply, provider) VALUES (?, ?, ?, ?)',
+            [sessionId, message, CREATOR_REPLY, 'groq']
+          );
+        } catch (dbErr) {
+          console.error('TiDB saqlash xatosi:', dbErr.message);
+        }
+      }
+      return res.status(200).json({
+        reply: CREATOR_REPLY,
+        model: groqModel,
+        provider: 'groq'
+      });
+    }
+
+    const groqKey = process.env.GROQ_API_KEY;
+    if (!groqKey) {
+      return res.status(500).json({ error: 'Serverda GROQ_API_KEY sozlanmagan.' });
     }
 
     const aiResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -64,7 +103,8 @@ module.exports = async function handler(req, res) {
         messages: [
           {
             role: 'system',
-            content: 'Sen MuKo — o‘zbek tilida ravon, aniq va foydali javob beradigan sun’iy intellekt yordamchisisan.'
+            content:
+              'Sen MuKo — o‘zbek tilida ravon, aniq va foydali javob beradigan sun’iy intellekt yordamchisisan. Agar seni kim yaratgani so‘ralsa, faqat shunday javob ber: "Meni Komilova Munavvar — Andijon Davlat Universiteti Dasturiy injinering talabasi yaratgan."'
           },
           { role: 'user', content: message }
         ],
