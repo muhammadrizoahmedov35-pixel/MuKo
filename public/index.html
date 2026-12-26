@@ -1,38 +1,557 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MuKo — Ceramic Edition | Dizayn maketi</title>
-<style>
-:root{color-scheme:light;--base:#f5f0e8;--paper:#fffaf4;--sand:#e9ddce;--ink:#382b24;--muted:#75665a;--copper:#a26c47;--line:#d9c5ae;--shadow:rgba(77,46,24,.09)}
-*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}body.dark{color-scheme:dark;--base:#252320;--paper:#302b27;--sand:#45382e;--ink:#f6ece0;--muted:#c2b09e;--copper:#e0b18b;--line:#57483d;--shadow:#1c1717}
-.shell{min-height:100svh;display:grid;grid-template-columns:250px minmax(0,1fr)}
-aside{background:var(--paper);border-right:1px solid var(--line);padding:42px 24px;display:flex;flex-direction:column;gap:28px}
-a{color:inherit;text-underline-offset:4px}.brand{font-size:36px;font-weight:780;letter-spacing:-2.5px;line-height:1}.brand span{color:var(--copper)}.sub{font-size:11px;letter-spacing:1.8px;color:var(--muted)}.nav{display:grid;gap:10px}.nav a{padding:12px;border:1px solid transparent;display:flex;gap:10px;align-items:center;text-decoration:none;border-radius:10px}.nav a:hover,.nav a:focus-visible{border-color:var(--line);background:var(--sand)}.nav svg{width:20px;height:20px}.side-note{margin-top:auto;color:var(--muted);font-size:13px}
-main{width:min(100%,1080px);margin:0 auto;padding:24px 44px 0;display:flex;flex-direction:column;min-width:0}
-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:17px;gap:12px}.mobile-brand{display:none}.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 11px;border-radius:30px;white-space:nowrap}.theme{font:inherit;font-size:13px;display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}.theme svg{width:16px;height:16px}.banner{max-width:580px;margin:26px auto 30px;text-align:center}.halo{position:relative;width:min(100%,340px);margin:auto;background:radial-gradient(ellipse at center,var(--sand),transparent 67%)}.halo img{display:block;width:100%;height:auto;animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-5px)}}.eyebrow{letter-spacing:1.8px;font-size:11px;color:var(--copper);font-weight:700}.banner h1{font:500 clamp(39px,6vw,66px)/1.03 Georgia,serif;margin:10px 0 16px;letter-spacing:-2px}.banner h1 em{font-weight:400;color:var(--copper)}.banner p{color:var(--muted);margin:0}
-.section{max-width:660px;width:100%;margin:0 auto 32px}.section h2{font-size:16px;margin:0 0 14px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--paper);border:1px solid var(--line);padding:15px 16px;border-radius:14px;display:flex;gap:12px;align-items:center}.tile svg{width:23px;height:23px;flex:none;stroke:var(--copper)}.tile span{font-size:14px;font-weight:560}.tile small{display:block;color:var(--muted);font-weight:400;margin-top:3px;font-size:12px}.sample{background:var(--paper);box-shadow:0 12px 40px var(--shadow);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:14px}.question{justify-self:end;border-radius:16px 16px 3px 16px;background:var(--sand);padding:11px 15px}.answer{display:flex;gap:10px;align-items:flex-start}.answer img{width:48px;flex:none;background:var(--base);border-radius:14px}.answer strong{font-size:12px;color:var(--copper)}.answer p{margin:5px 0 8px;overflow-wrap:anywhere}.answer a{font-weight:600;display:inline-block;color:var(--copper)}.note{color:var(--muted);font-size:12px;margin:10px 0 0}.footer{display:flex;justify-content:space-between;align-items:center;padding:16px 0 max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:12px;color:var(--muted);margin-top:auto}.footer a{text-decoration:none;font-weight:700;color:var(--ink)}:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
-@media(max-width:740px){.shell{grid-template-columns:1fr}aside{display:none}main{padding:14px 17px 0}.mobile-brand{display:inline-block;font-size:26px}.pill{font-size:10px;padding:5px 8px}.theme{font-size:0;padding:8px}.theme svg{width:18px;height:18px}.halo{max-width:250px}.banner{margin:20px auto 25px}.tiles{gap:8px}.tile{padding:12px 10px;gap:8px}.tile span{font-size:13px}.tile small{font-size:11px}.sample{padding:13px}.answer img{width:36px}.footer{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.halo img{animation:none}}
-</style></head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuKo — Ceramic AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4ede2;
+      --surface: #fbf7f0;
+      --surface-2: #efe6d8;
+      --border: #dfd3c2;
+      --text: #2c2119;
+      --muted: #7b6a5b;
+      --bronze: #9a6b43;
+      --accent: #3d2c1e;
+      --accent-hover: #281c12;
+      --accent-text: #fdfaf5;
+      --shadow: 0 10px 30px rgba(44, 33, 25, 0.06);
+    }
+
+    body.dark {
+      --bg: #16110d;
+      --surface: #211913;
+      --surface-2: #2b2119;
+      --border: #3b2e24;
+      --text: #f5ede2;
+      --muted: #aa9887;
+      --bronze: #cfa074;
+      --accent: #e6d3be;
+      --accent-hover: #f6e9da;
+      --accent-text: #1b140f;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 720px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 18px 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1;
+    }
+
+    .status-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill:hover {
+      border-color: var(--bronze);
+      color: var(--text);
+    }
+
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--bronze);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28px 8px 18px;
+    }
+
+    .bot-avatar {
+      width: 176px;
+      height: 176px;
+      border-radius: 36px;
+      background: radial-gradient(circle at 50% 45%, var(--surface), transparent 72%);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+
+    .bot-svg {
+      width: 162px;
+      height: 162px;
+      filter: drop-shadow(0 18px 24px rgba(44, 33, 25, 0.14));
+    }
+
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 3.2px;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(38px, 8vw, 54px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.8px;
+      color: var(--text);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--bronze);
+      font-weight: 500;
+    }
+
+    .tagline {
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 18px 0 12px;
+    }
+
+    .directions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .dir-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dir-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--bronze);
+      box-shadow: var(--shadow);
+    }
+
+    .dir-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--bronze);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .dir-card strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .dir-card span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .author-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .author-preview:hover { border-color: var(--bronze); }
+
+    .author-preview p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .author-preview span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--bronze);
+      white-space: nowrap;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 13px 16px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .composer {
+      margin-top: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #userInput {
+      width: 100%;
+      min-height: 54px;
+      max-height: 160px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    #userInput::placeholder { color: var(--muted); }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .counter { font-size: 12.5px; color: var(--muted); }
+
+    #sendBtn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    #sendBtn:hover:not(:disabled) { background: var(--accent-hover); }
+    #sendBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0 10px;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .author-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .author-link:hover { color: var(--bronze); }
+
+    @media (max-width: 520px) {
+      .directions { grid-template-columns: 1fr; }
+      .brand { font-size: 28px; }
+    }
+  </style>
+</head>
 <body>
-<div class="shell">
-<aside><div><div class="brand">MuKo<span>.</span></div><div class="sub">CERAMIC EDITION</div></div>
-<nav class="nav" aria-label="Maket bo‘limlari"><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></svg> Bosh sahifa</a><a href="#author"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg> Mualliflik javobi</a></nav>
-<div class="side-note">Fikr. Bilim. Imkoniyat.<br> Mustaqil dizayn maketi.</div></aside>
-<main>
-<header><div class="brand mobile-brand">MuKo<span>.</span></div><span class="pill">Dizayn maketi</span><button id="theme" class="theme" type="button" aria-label="Kunduzgi va tungi rejimni almashtirish" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 15a8 8 0 0 1-11-11A9 9 0 1 0 20 15Z"/></svg><span>Tungi rejim</span></button></header>
-<section class="banner" id="home"><div class="halo"><img src="robot.svg" alt="Misrang detalli sutrang keramik MuKo roboti"></div><div class="eyebrow">MU KO · CERAMIC</div><h1>Fikrlaringizga<br><em>yangi nigoh.</em></h1><p>Fikr. Bilim. Imkoniyat.</p></section>
-<section class="section"><h2>Asosiy yo‘nalishlar</h2><div class="tiles">
-<div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 5C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 1v15"/></svg><span>Bilim olish<small>Tushuncha va izlanish</small></span></div>
-<div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><span>Dasturlash<small>Kod va mantiq</small></span></div>
-<div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="m4 20 4-10 9-7 4 4-7 9-10 4Z M4 20l9-9"/></svg><span>Matn yaratish<small>Yozish va tahrir</small></span></div>
-<div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M9 18h6m-5 3h4M9 16a7 7 0 1 1 6 0v2H9Z"/></svg><span>G‘oyalar<small>Yangi imkoniyatlar</small></span></div>
-</div></section>
-<section class="section" id="author"><h2>Mualliflik javobi namunasi</h2><div class="sample"><div class="question">Seni kim yaratdi?</div><div class="answer"><img src="robot.svg" alt=""><div><strong>MuKo</strong><p>MuKo platformasining muallifi — KomilovaM. Uning loyihalari, ko‘nikmalari va faoliyati haqida batafsil ma’lumotni rasmiy portfolio saytida topishingiz mumkin.</p><a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">KomilovaM ✦ — portfolio</a></div></div></div><p class="note">Ushbu sahifa vizual maket: savol-javob jonli AI xizmatiga ulanmagan.</p></section>
-<footer class="footer"><span>© 2026 MuKo</span><a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">KomilovaM ✦</a></footer></main>
-</div>
-<script>
-const button=document.getElementById('theme');
-button.onclick=()=>{const dark=document.body.classList.toggle('dark');button.setAttribute('aria-pressed',String(dark));button.querySelector('span').textContent=dark?'Kunduzgi rejim':'Tungi rejim'};
-</script></body></html>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">MuKo.</div>
+      <button class="status-pill" id="resetBtn" type="button" title="Bosh sahifaga qaytish">Groq AI</button>
+      <button class="theme-btn" id="themeBtn" type="button" title="Mavzuni almashtirish" aria-label="Mavzuni almashtirish">☾</button>
+    </header>
+
+    <section class="hero" id="heroSection">
+      <div class="bot-avatar" aria-hidden="true">
+        <svg class="bot-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="182" rx="48" ry="8" fill="#2c2119" fill-opacity="0.14"/>
+          <path d="M58 148C58 134 74 128 100 128C126 128 142 134 142 148L148 172H52L58 148Z" fill="#efe4d4" stroke="#b98a5f" stroke-width="2"/>
+          <text x="100" y="160" text-anchor="middle" fill="#8b623e" font-size="13" font-family="Georgia, serif" font-weight="600">MuKo</text>
+          <rect x="24" y="64" width="16" height="44" rx="8" fill="#c39265"/>
+          <rect x="160" y="64" width="16" height="44" rx="8" fill="#c39265"/>
+          <rect x="38" y="28" width="124" height="104" rx="44" fill="#f7efe3" stroke="#b98a5f" stroke-width="3"/>
+          <rect x="52" y="42" width="96" height="76" rx="32" fill="#171412"/>
+          <line x1="74" y1="78" x2="90" y2="78" stroke="#f5ede2" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="110" y1="78" x2="126" y2="78" stroke="#f5ede2" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="94" cy="99" r="2.2" fill="#cfa074"/>
+          <circle cx="100" cy="99" r="2.2" fill="#cfa074"/>
+          <circle cx="106" cy="99" r="2.2" fill="#cfa074"/>
+        </svg>
+      </div>
+      <div class="kicker">MU KO · CERAMIC</div>
+      <h1>Fikrlaringizga<br /><em>yangi nigoh.</em></h1>
+      <p class="tagline">Fikr. Bilim. Imkoniyat.</p>
+    </section>
+
+    <div id="homeExtras">
+      <h2 class="section-title">Asosiy yo‘nalishlar</h2>
+      <div class="directions">
+        <button class="dir-card" type="button" data-prompt="Biror murakkab tushunchani oddiy misollar bilan tushuntirib ber.">
+          <div class="dir-icon">📖</div>
+          <div>
+            <strong>Bilim olish</strong>
+            <span>Tushuncha va izlanish</span>
+          </div>
+        </button>
+        <button class="dir-card" type="button" data-prompt="JavaScript va SQL bo‘yicha foydali maslahat va kod namunasi ber.">
+          <div class="dir-icon">&lt;/&gt;</div>
+          <div>
+            <strong>Dasturlash</strong>
+            <span>Kod va mantiq</span>
+          </div>
+        </button>
+        <button class="dir-card" type="button" data-prompt="Qisqa, ravon va ta’sirchan matn yozishga yordam ber.">
+          <div class="dir-icon">✎</div>
+          <div>
+            <strong>Matn yaratish</strong>
+            <span>Yozish va tahrir</span>
+          </div>
+        </button>
+        <button class="dir-card" type="button" data-prompt="Zamonaviy veb-loyiha uchun 3 ta kreativ g‘oya ber.">
+          <div class="dir-icon">💡</div>
+          <div>
+            <strong>G‘oyalar</strong>
+            <span>Yangi imkoniyatlar</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="author-preview" id="authorPreview" role="button" tabindex="0">
+        <div>
+          <strong style="font-size:14px;display:block;margin-bottom:2px;">Mualliflik javobi namunasi</strong>
+          <p>Meni Komilova Munavvar — Andijon Davlat Universiteti Dasturiy injinering talabasi yaratgan.</p>
+        </div>
+        <span>Sinash →</span>
+      </div>
+    </div>
+
+    <main class="messages" id="messages"></main>
+
+    <form class="composer" id="chatForm">
+      <textarea
+        id="userInput"
+        maxlength="500"
+        placeholder="Savolingizni yozing..."
+        rows="2"
+      ></textarea>
+      <div class="composer-footer">
+        <span class="counter" id="counter">0 / 500</span>
+        <button type="submit" id="sendBtn">Yuborish ↑</button>
+      </div>
+    </form>
+
+    <p class="disclaimer">AI xato qilishi mumkin. Maxfiy ma’lumot yubormang.</p>
+    <footer class="footer">
+      <span>© 2026 MuKo</span>
+      <a class="author-link" href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <span>KomilovaM</span>
+        <span aria-hidden="true">✦</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const counter = document.getElementById('counter');
+    const messages = document.getElementById('messages');
+    const sendBtn = document.getElementById('sendBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const heroSection = document.getElementById('heroSection');
+    const homeExtras = document.getElementById('homeExtras');
+    const authorPreview = document.getElementById('authorPreview');
+
+    if (localStorage.getItem('muko-ceramic-theme') === 'dark') {
+      document.body.classList.add('dark');
+    }
+
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('muko-ceramic-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    function updateCounter() {
+      counter.textContent = `${userInput.value.length} / 500`;
+    }
+    userInput.addEventListener('input', updateCounter);
+
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    function addMessage(text, role) {
+      heroSection.style.display = 'none';
+      homeExtras.style.display = 'none';
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      messages.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      return div;
+    }
+
+    async function sendPrompt(text) {
+      if (!text) return;
+      addMessage(text, 'user');
+      userInput.value = '';
+      updateCounter();
+      sendBtn.disabled = true;
+
+      const loading = addMessage('...', 'bot');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        loading.textContent = !res.ok ? (data.error || 'Xatolik yuz berdi.') : (data.reply || 'Javob olinmadi.');
+      } catch {
+        loading.textContent = 'Server bilan bog‘lanishda xatolik yuz berdi.';
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendPrompt(userInput.value.trim());
+    });
+
+    document.querySelectorAll('.dir-card').forEach((card) => {
+      card.addEventListener('click', () => sendPrompt(card.dataset.prompt));
+    });
+
+    authorPreview.addEventListener('click', () => sendPrompt('Seni kim yaratdi?'));
+
+    resetBtn.addEventListener('click', () => {
+      messages.innerHTML = '';
+      heroSection.style.display = 'flex';
+      homeExtras.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
