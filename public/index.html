@@ -55,10 +55,14 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 0 18px 18px;
+      padding: 0 18px 16px;
     }
 
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -103,12 +107,13 @@
       place-items: center;
       font-size: 18px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
     }
 
-    .theme-btn:hover {
-      border-color: var(--bronze);
-      transform: translateY(-1px);
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 0 14px;
     }
 
     .hero {
@@ -116,22 +121,13 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 28px 8px 18px;
-    }
-
-    .bot-avatar {
-      width: 176px;
-      height: 176px;
-      border-radius: 36px;
-      background: radial-gradient(circle at 50% 45%, var(--surface), transparent 72%);
-      display: grid;
-      place-items: center;
-      margin-bottom: 10px;
+      padding: 18px 8px 14px;
     }
 
     .bot-svg {
-      width: 162px;
-      height: 162px;
+      width: 156px;
+      height: 156px;
+      margin-bottom: 10px;
       filter: drop-shadow(0 18px 24px rgba(44, 33, 25, 0.14));
     }
 
@@ -150,7 +146,6 @@
       font-weight: 600;
       line-height: 1.02;
       letter-spacing: -0.8px;
-      color: var(--text);
     }
 
     .hero h1 em {
@@ -163,14 +158,12 @@
       margin-top: 10px;
       font-size: 15px;
       color: var(--muted);
-      letter-spacing: 0.2px;
     }
 
     .section-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 24px;
       font-weight: 600;
-      color: var(--text);
       margin: 18px 0 12px;
     }
 
@@ -178,7 +171,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .dir-card {
@@ -186,18 +179,11 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       align-items: flex-start;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .dir-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--bronze);
-      box-shadow: var(--shadow);
     }
 
     .dir-icon {
@@ -208,65 +194,45 @@
       color: var(--bronze);
       display: grid;
       place-items: center;
-      font-size: 16px;
-      flex-shrink: 0;
-      font-weight: 700;
-    }
-
-    .dir-card strong {
-      display: block;
       font-size: 15px;
       font-weight: 700;
-      color: var(--text);
-      margin-bottom: 2px;
+      flex-shrink: 0;
     }
 
-    .dir-card span {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
+    .dir-card strong { display: block; font-size: 14.5px; margin-bottom: 2px; }
+    .dir-card span { font-size: 12.5px; color: var(--muted); }
 
     .author-preview {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px 16px;
-      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      transition: border-color 0.2s ease;
     }
 
-    .author-preview:hover { border-color: var(--bronze); }
-
-    .author-preview p {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .author-preview span {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--bronze);
-      white-space: nowrap;
-    }
+    .author-preview p { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+    .author-preview span { font-size: 12px; font-weight: 600; color: var(--bronze); white-space: nowrap; }
 
     .messages {
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 16px;
+      padding-bottom: 10px;
+    }
+
+    .messages.active {
+      display: flex;
     }
 
     .msg {
-      max-width: 85%;
+      max-width: 86%;
       padding: 13px 16px;
       border-radius: 18px;
-      font-size: 14.5px;
+      font-size: 15px;
       line-height: 1.55;
       white-space: pre-wrap;
       word-wrap: break-word;
@@ -287,8 +253,15 @@
       border-bottom-left-radius: 4px;
     }
 
+    .bottom-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding-top: 8px;
+    }
+
     .composer {
-      margin-top: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -301,8 +274,8 @@
 
     #userInput {
       width: 100%;
-      min-height: 54px;
-      max-height: 160px;
+      min-height: 52px;
+      max-height: 150px;
       resize: vertical;
       border: none;
       outline: none;
@@ -331,17 +304,15 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s ease, opacity 0.2s ease;
     }
 
-    #sendBtn:hover:not(:disabled) { background: var(--accent-hover); }
     #sendBtn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .disclaimer {
       text-align: center;
       font-size: 12px;
       color: var(--muted);
-      margin: 12px 0 10px;
+      margin: 10px 0;
     }
 
     .footer {
@@ -363,8 +334,6 @@
       font-weight: 600;
     }
 
-    .author-link:hover { color: var(--bronze); }
-
     @media (max-width: 520px) {
       .directions { grid-template-columns: 1fr; }
       .brand { font-size: 28px; }
@@ -379,9 +348,9 @@
       <button class="theme-btn" id="themeBtn" type="button" title="Mavzuni almashtirish" aria-label="Mavzuni almashtirish">☾</button>
     </header>
 
-    <section class="hero" id="heroSection">
-      <div class="bot-avatar" aria-hidden="true">
-        <svg class="bot-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="content-area">
+      <section class="hero" id="heroSection">
+        <svg class="bot-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <ellipse cx="100" cy="182" rx="48" ry="8" fill="#2c2119" fill-opacity="0.14"/>
           <path d="M58 148C58 134 74 128 100 128C126 128 142 134 142 148L148 172H52L58 148Z" fill="#efe4d4" stroke="#b98a5f" stroke-width="2"/>
           <text x="100" y="160" text-anchor="middle" fill="#8b623e" font-size="13" font-family="Georgia, serif" font-weight="600">MuKo</text>
@@ -395,69 +364,61 @@
           <circle cx="100" cy="99" r="2.2" fill="#cfa074"/>
           <circle cx="106" cy="99" r="2.2" fill="#cfa074"/>
         </svg>
-      </div>
-      <div class="kicker">MU KO · CERAMIC</div>
-      <h1>Fikrlaringizga<br /><em>yangi nigoh.</em></h1>
-      <p class="tagline">Fikr. Bilim. Imkoniyat.</p>
-    </section>
+        <div class="kicker">MU KO · CERAMIC</div>
+        <h1>Fikrlaringizga<br /><em>yangi nigoh.</em></h1>
+        <p class="tagline">Fikr. Bilim. Imkoniyat.</p>
+      </section>
 
-    <div id="homeExtras">
-      <h2 class="section-title">Asosiy yo‘nalishlar</h2>
-      <div class="directions">
-        <button class="dir-card" type="button" data-prompt="Biror murakkab tushunchani oddiy misollar bilan tushuntirib ber.">
-          <div class="dir-icon">📖</div>
+      <div id="homeExtras">
+        <h2 class="section-title">Asosiy yo‘nalishlar</h2>
+        <div class="directions">
+          <button class="dir-card" type="button" data-prompt="Biror murakkab tushunchani oddiy misollar bilan tushuntirib ber.">
+            <div class="dir-icon">📖</div>
+            <div><strong>Bilim olish</strong><span>Tushuncha va izlanish</span></div>
+          </button>
+          <button class="dir-card" type="button" data-prompt="JavaScript va SQL bo‘yicha foydali maslahat va kod namunasi ber.">
+            <div class="dir-icon">&lt;/&gt;</div>
+            <div><strong>Dasturlash</strong><span>Kod va mantiq</span></div>
+          </button>
+          <button class="dir-card" type="button" data-prompt="Qisqa, ravon va ta’sirchan matn yozishga yordam ber.">
+            <div class="dir-icon">✎</div>
+            <div><strong>Matn yaratish</strong><span>Yozish va tahrir</span></div>
+          </button>
+          <button class="dir-card" type="button" data-prompt="Zamonaviy veb-loyiha uchun 3 ta kreativ g‘oya ber.">
+            <div class="dir-icon">💡</div>
+            <div><strong>G‘oyalar</strong><span>Yangi imkoniyatlar</span></div>
+          </button>
+        </div>
+
+        <div class="author-preview" id="authorPreview" role="button" tabindex="0">
           <div>
-            <strong>Bilim olish</strong>
-            <span>Tushuncha va izlanish</span>
+            <strong style="font-size:14px;display:block;margin-bottom:2px;">Mualliflik javobi namunasi</strong>
+            <p>Meni Komilova Munavvar — Andijon Davlat Universiteti Dasturiy injinering talabasi yaratgan.</p>
           </div>
-        </button>
-        <button class="dir-card" type="button" data-prompt="JavaScript va SQL bo‘yicha foydali maslahat va kod namunasi ber.">
-          <div class="dir-icon">&lt;/&gt;</div>
-          <div>
-            <strong>Dasturlash</strong>
-            <span>Kod va mantiq</span>
-          </div>
-        </button>
-        <button class="dir-card" type="button" data-prompt="Qisqa, ravon va ta’sirchan matn yozishga yordam ber.">
-          <div class="dir-icon">✎</div>
-          <div>
-            <strong>Matn yaratish</strong>
-            <span>Yozish va tahrir</span>
-          </div>
-        </button>
-        <button class="dir-card" type="button" data-prompt="Zamonaviy veb-loyiha uchun 3 ta kreativ g‘oya ber.">
-          <div class="dir-icon">💡</div>
-          <div>
-            <strong>G‘oyalar</strong>
-            <span>Yangi imkoniyatlar</span>
-          </div>
-        </button>
+          <span>Sinash →</span>
+        </div>
       </div>
 
+      <main class="messages" id="messages" aria-live="polite"></main>
+    </div>
 
-    <main class="messages" id="messages"></main>
-
-    <form class="composer" id="chatForm">
-      <textarea
-        id="userInput"
-        maxlength="500"
-        placeholder="Savolingizni yozing..."
-        rows="2"
-      ></textarea>
-      <div class="composer-footer">
-        <span class="counter" id="counter">0 / 500</span>
-        <button type="submit" id="sendBtn">Yuborish ↑</button>
-      </div>
-    </form>
-
-    <p class="disclaimer">AI xato qilishi mumkin. Maxfiy ma’lumot yubormang.</p>
-    <footer class="footer">
-      <span>© 2026 MuKo</span>
-      <a class="author-link" href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">
-        <span>KomilovaM</span>
-        <span aria-hidden="true">✦</span>
-      </a>
-    </footer>
+    <div class="bottom-dock">
+      <form class="composer" id="chatForm">
+        <textarea id="userInput" maxlength="500" placeholder="Savolingizni yozing..." rows="2"></textarea>
+        <div class="composer-footer">
+          <span class="counter" id="counter">0 / 500</span>
+          <button type="submit" id="sendBtn">Yuborish ↑</button>
+        </div>
+      </form>
+      <p class="disclaimer">AI xato qilishi mumkin. Maxfiy ma’lumot yubormang.</p>
+      <footer class="footer">
+        <span>© 2026 MuKo</span>
+        <a class="author-link" href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <span>KomilovaM</span>
+          <span aria-hidden="true">✦</span>
+        </a>
+      </footer>
+    </div>
   </div>
 
   <script>
@@ -496,11 +457,12 @@
     function addMessage(text, role) {
       heroSection.style.display = 'none';
       homeExtras.style.display = 'none';
+      messages.classList.add('active');
       const div = document.createElement('div');
       div.className = `msg ${role}`;
       div.textContent = text;
       messages.appendChild(div);
-      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       return div;
     }
 
@@ -511,14 +473,16 @@
       updateCounter();
       sendBtn.disabled = true;
 
-      const loading = addMessage('...', 'bot');
+      const loading = addMessage('Javob tayyorlanmoqda...', 'bot');
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: text })
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch { data = { error: raw || 'Noto‘g‘ri javob' }; }
         loading.textContent = !res.ok ? (data.error || 'Xatolik yuz berdi.') : (data.reply || 'Javob olinmadi.');
       } catch {
         loading.textContent = 'Server bilan bog‘lanishda xatolik yuz berdi.';
@@ -541,6 +505,7 @@
 
     resetBtn.addEventListener('click', () => {
       messages.innerHTML = '';
+      messages.classList.remove('active');
       heroSection.style.display = 'flex';
       homeExtras.style.display = 'block';
     });
