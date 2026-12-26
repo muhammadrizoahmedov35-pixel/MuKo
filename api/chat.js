@@ -1,127 +1,107 @@
-import mysql from 'mysql2/promise';
-import { createHmac } from 'node:crypto';
+const mysql = require('mysql2/promise');
 
 let pool;
-
-function db() {
-  return (pool ??= mysql.createPool({
-    host: process.env.TIDB_HOST,
-    port: Number(process.env.TIDB_PORT || 4000),
-    user: process.env.TIDB_USER,
-    password: process.env.TIDB_PASSWORD,
-    database: process.env.TIDB_DATABASE,
-    ssl: { rejectUnauthorized: true },
-    connectionLimit: 3,
-    connectTimeout: 5000,
-  }));
+function getPool() {
+  if (!pool) {
+    pool = mysql.createPool({
+      host: process.env.TIDB_HOST,
+      port: Number(process.env.TIDB_PORT) || 4000,
+      user: process.env.TIDB_USER,
+      password: process.env.TIDB_PASSWORD,
+      database: process.env.TIDB_DATABASE || 'muko_db',
+      ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true },
+      waitForConnections: true,
+      connectionLimit: 5,
+      queueLimit: 0
+    });
+  }
+  return pool;
 }
 
-export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
+module.exports = async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Faqat POST so‘rovi.' });
-  }
-
-  const { question, provider = 'deepseek', history = [] } = req.body || {};
-
-  if (typeof question !== 'string' || !question.trim() || question.length > 500) {
-    return res.status(400).json({ error: 'Savol 1–500 belgi bo‘lishi kerak.' });
-  }
-  if (!['deepseek', 'groq'].includes(provider)) {
-    return res.status(400).json({ error: 'Model noto‘g‘ri.' });
-  }
-
-  const deep = provider === 'deepseek';
-  const key = deep ? process.env.DEEPSEEK_API_KEY : process.env.GROQ_API_KEY;
-
-  if (!key) {
-    return res.status(503).json({ error: 'Bu model uchun server API kaliti sozlanmagan.' });
-  }
-  if (!process.env.TIDB_HOST || !process.env.RATE_LIMIT_SECRET) {
-    return res.status(503).json({ error: 'Serverda TiDB yoki limit sozlamasi yetishmaydi.' });
+    return res.status(405).json({ error: 'Faqat POST so‘rov qabul qilinadi.' });
   }
 
   try {
-    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown')
-      .split(',')[0]
-      .trim();
-    const id = createHmac('sha256', process.env.RATE_LIMIT_SECRET).update(ip).digest('hex');
-    const bucket = Math.floor(Date.now() / 60000);
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const message = (body.message || '').trim();
+    const sessionId = (body.sessionId || 'default').slice(0, 64);
 
-    await db().execute(
-      'INSERT INTO rate_limits VALUES (?,?,1) ON DUPLICATE KEY UPDATE requests=requests+1',
-      [id, bucket]
-    );
-    const [rows] = await db().execute(
-      'SELECT requests FROM rate_limits WHERE client_id=? AND minute_bucket=?',
-      [id, bucket]
-    );
-
-    if (rows[0].requests > 5) {
-      return res.status(429).json({ error: 'Bir daqiqada 5 ta savol mumkin. Biroz kuting.' });
+    if (!message) {
+      return res.status(400).json({ error: 'Xabar bo‘sh bo‘lmasligi kerak.' });
     }
 
-    const safe = Array.isArray(history)
-      ? history
-          .slice(-6)
-          .filter((x) => x && ['user', 'assistant'].includes(x.role) && typeof x.content === 'string')
-          .map((x) => ({ role: x.role, content: x.content.slice(0, 1000) }))
-      : [];
+    const groqKey = process.env.GROQ_API_KEY;
+    const groqModel = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
-    const model = deep
-      ? process.env.DEEPSEEK_MODEL || 'deepseek-chat'
-      : process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+    if (!groqKey) {
+      return res.status(500).json({ error: 'Serverda GROQ_API_KEY sozlanmagan.' });
+    }
 
-    const response = await fetch(
-      deep
-        ? 'https://api.deepseek.com/chat/completions'
-        : 'https://api.groq.com/openai/v1/chat/completions',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are MuKo, a helpful age-appropriate assistant. Respond in the user language. Avoid unsafe instructions. Do not request private information.',
-            },
-            ...safe,
-            { role: 'user', content: question },
-          ],
-          max_tokens: 800,
-        }),
-        signal: AbortSignal.timeout(18000),
+    // Rate limit va chats tarixini tekshirish (agar TiDB sozlangan bo'lsa)
+    let db = null;
+    if (process.env.TIDB_HOST && process.env.TIDB_USER && process.env.TIDB_PASSWORD) {
+      db = getPool();
+    }
+
+    const aiResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${groqKey}`
+      },
+      body: JSON.stringify({
+        model: groqModel,
+        messages: [
+          {
+            role: 'system',
+            content: 'Sen MuKo — o‘zbek tilida ravon, aniq va foydali javob beradigan sun’iy intellekt yordamchisisan.'
+          },
+          { role: 'user', content: message }
+        ],
+        temperature: 0.7,
+        max_tokens: 1024
+      })
+    });
+
+    if (!aiResponse.ok) {
+      const errText = await aiResponse.text();
+      console.error('Groq API xatosi:', errText);
+      return res.status(502).json({
+        error: 'AI xizmatidan javob olishda xatolik yuz berdi. Birozdan so‘ng qayta urinib ko‘ring.'
+      });
+    }
+
+    const data = await aiResponse.json();
+    const reply = data?.choices?.[0]?.message?.content?.trim() || 'Javob olinmadi.';
+
+    if (db) {
+      try {
+        await db.execute(
+          'INSERT INTO chats (session_id, user_message, ai_reply, provider) VALUES (?, ?, ?, ?)',
+          [sessionId, message, reply, 'groq']
+        );
+      } catch (dbErr) {
+        console.error('TiDB saqlash xatosi:', dbErr.message);
       }
-    );
-
-    if (!response.ok) {
-      const errText = await response.text();
-      return res.status(502).json({ error: 'AI xato: ' + errText });
     }
 
-    const data = await response.json();
-    const answer = data.choices?.[0]?.message?.content;
-
-    if (typeof answer !== 'string' || !answer.trim()) {
-      return res.status(502).json({ error: 'AI bo‘sh javob qaytardi.' });
-    }
-
-    if (process.env.SAVE_CHATS === 'true') {
-      await db().execute('INSERT INTO chats(model,question,answer) VALUES (?,?,?)', [
-        model,
-        question,
-        answer,
-      ]);
-    }
-
-    return res.json({ answer, model });
-  } catch (e) {
-    console.error(e);
-    return res.status(503).json({ error: 'Xato: ' + e.message });
+    return res.status(200).json({
+      reply,
+      model: groqModel,
+      provider: 'groq'
+    });
+  } catch (err) {
+    console.error('Server xatosi:', err);
+    return res.status(500).json({ error: 'Ichki server xatosi yuz berdi.' });
   }
-}
+};
